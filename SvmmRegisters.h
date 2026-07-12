@@ -1,0 +1,309 @@
+#pragma once
+
+#define HAX_MAX_MSR_ARRAY 0x20
+
+
+typedef signed char  int8_t;
+typedef short int16_t;
+typedef int   int32_t;
+typedef long long int64_t;
+typedef unsigned char  uint8_t;
+typedef unsigned short uint16_t;
+typedef unsigned int   uint32_t;
+typedef unsigned long long uint64_t;
+
+#define BX_CR3_PAGING_MASK			0x000ffffffffff000ULL
+#define PAGING_MASK					0x000ffffffffff000ULL
+#define PAGE_1GB_ENABLED			(1 << 7)
+#define PAGE_2MB_ENABLED			(1 << 7)
+
+#define CR0_PG						(1ULL << 31)
+#define EFER_LME					(1 << 8)
+#define CR4_PAE						(1 << 5)
+
+__pragma(pack(push, 1))
+
+union interruptibility_state_t {
+    uint32_t raw;
+    struct {
+        uint32_t sti_blocking : 1;
+        uint32_t movss_blocking : 1;
+        uint32_t smi_blocking : 1;
+        uint32_t nmi_blocking : 1;
+        uint32_t reserved : 28;
+    };
+    uint64_t pad;
+};
+
+typedef union interruptibility_state_t interruptibility_state_t;
+
+typedef struct segment_desc_t {
+    uint16_t selector;
+    uint16_t _dummy;
+    uint32_t limit;
+    uint64_t base;
+    union {
+        struct {
+            uint32_t type : 4;
+            uint32_t desc : 1;
+            uint32_t dpl : 2;
+            uint32_t present : 1;
+            uint32_t : 4;
+            uint32_t available : 1;
+            uint32_t long_mode : 1;
+            uint32_t operand_size : 1;
+            uint32_t granularity : 1;
+            uint32_t : 1;
+            uint32_t : 15;
+        };
+        uint32_t ar;
+    };
+    uint32_t ipad;
+}segment_desc_t;
+
+struct vcpu_state_t {
+    union {
+        uint64_t _regs[16];
+        struct {
+            union {
+                struct {
+                    uint8_t _al,
+                        _ah;
+                };
+                uint16_t    _ax;
+                uint32_t    _eax;
+                uint64_t    _rax;
+            };
+            union {
+                struct {
+                    uint8_t _cl,
+                        _ch;
+                };
+                uint16_t    _cx;
+                uint32_t    _ecx;
+                uint64_t    _rcx;
+            };
+            union {
+                struct {
+                    uint8_t _dl,
+                        _dh;
+                };
+                uint16_t    _dx;
+                uint32_t    _edx;
+                uint64_t    _rdx;
+            };
+            union {
+                struct {
+                    uint8_t _bl,
+                        _bh;
+                };
+                uint16_t    _bx;
+                uint32_t    _ebx;
+                uint64_t    _rbx;
+            };
+            union {
+                uint16_t    _sp;
+                uint32_t    _esp;
+                uint64_t    _rsp;
+            };
+            union {
+                uint16_t    _bp;
+                uint32_t    _ebp;
+                uint64_t    _rbp;
+            };
+            union {
+                uint16_t    _si;
+                uint32_t    _esi;
+                uint64_t    _rsi;
+            };
+            union {
+                uint16_t    _di;
+                uint32_t    _edi;
+                uint64_t    _rdi;
+            };
+
+            uint64_t _r8;
+            uint64_t _r9;
+            uint64_t _r10;
+            uint64_t _r11;
+            uint64_t _r12;
+            uint64_t _r13;
+            uint64_t _r14;
+            uint64_t _r15;
+        };
+    };
+
+    union {
+        uint32_t _eip;
+        uint64_t _rip;
+    };
+
+    union {
+        uint32_t _eflags;
+        uint64_t _rflags;
+    };
+
+    segment_desc_t _cs;
+    segment_desc_t _ss;
+    segment_desc_t _ds;
+    segment_desc_t _es;
+    segment_desc_t _fs;
+    segment_desc_t _gs;
+    segment_desc_t _ldt;
+    segment_desc_t _tr;
+
+    segment_desc_t _gdt;
+    segment_desc_t _idt;
+
+    uint64_t _cr0;
+    uint64_t _cr2;
+    uint64_t _cr3;
+    uint64_t _cr4;
+
+    uint64_t _dr0;
+    uint64_t _dr1;
+    uint64_t _dr2;
+    uint64_t _dr3;
+    uint64_t _dr6;
+    uint64_t _dr7;
+    uint64_t _pde;
+
+    uint32_t _efer;
+
+    uint32_t _sysenter_cs;
+    uint64_t _sysenter_eip;
+    uint64_t _sysenter_esp;
+
+    uint32_t _activity_state;
+    uint32_t pad;
+    interruptibility_state_t _interruptibility_state;
+};
+
+struct vmx_msr {
+    uint64_t entry;
+    uint64_t value;
+};
+
+struct hax_msr_data {
+    uint16_t nr_msr;
+    uint16_t done;
+    uint16_t pad[2];
+    struct vmx_msr entries[HAX_MAX_MSR_ARRAY];
+};
+
+struct __declspec(align(16)) fx_layout {
+    uint16_t  fcw;
+    uint16_t  fsw;
+    uint8_t   ftw;
+    uint8_t   res1;
+    uint16_t  fop;
+    union {
+        struct {
+            uint32_t  fip;
+            uint16_t  fcs;
+            uint16_t  res2;
+        };
+        uint64_t  fpu_ip;
+    };
+    union {
+        struct {
+            uint32_t  fdp;
+            uint16_t  fds;
+            uint16_t  res3;
+        };
+        uint64_t  fpu_dp;
+    };
+    uint32_t  mxcsr;
+    uint32_t  mxcsr_mask;
+    uint8_t   st_mm[8][16];
+    uint8_t   mmx_1[8][16];
+    uint8_t   mmx_2[8][16];
+    uint8_t   pad[96];
+};
+
+struct kvm_msr_entry {
+    uint32_t index;
+    uint32_t reserved;
+    uint64_t data;
+};
+
+/* for GVM_GET_MSRS and GVM_SET_MSRS */
+struct kvm_msrs {
+    uint32_t nmsrs; /* number of msrs in entries */
+    uint32_t pad;
+
+    struct kvm_msr_entry entries[0];
+};
+
+typedef struct _HOST_STATE
+{
+   uint64_t host_cr0;
+   uint64_t host_cr3;
+   uint64_t host_cr4;
+   uint64_t host_rsp;
+   uint64_t host_rip;
+   uint64_t host_ept;
+   /*
+   uint16_t segreg_selector[6];
+
+   uint64_t fs_base;
+   uint64_t gs_base;
+
+   uint64_t gdtr_base;
+   uint64_t idtr_base;
+
+   uint32_t tr_selector;
+   uint64_t tr_base;
+
+   uint64_t sysenter_esp_msr;
+   uint64_t sysenter_eip_msr;
+   uint32_t sysenter_cs_msr;
+
+   uint64_t efer_msr;
+   uint64_t pat_msr;
+   uint64_t ia32_spec_ctrl_msr;
+   */
+} HOST_STATE;
+
+typedef struct _GUEST_STATE
+{
+   uint64_t guest_cr0;
+   uint64_t guest_cr3;
+   uint64_t guest_cr4;
+   uint64_t guest_rsp;
+   uint64_t guest_rip;
+   uint64_t guest_efer;
+   /*
+   uint32_t activity_state;
+   uint32_t interruptibility_state;
+   uint64_t pdptr[4];
+   */
+} GUEST_STATE;
+
+__pragma(pack(pop))
+
+struct Registers {
+    struct vcpu_state_t context;
+    struct hax_msr_data msrs;
+    struct fx_layout fx;
+    uint64_t xcr0;
+    uint64_t cr8;
+    uint64_t smbase;
+    uint64_t tsc;
+    uint64_t kernelgsbase;
+    uint64_t apicbase;
+    uint64_t pat;
+    uint64_t star;
+    uint64_t lstar;
+    uint64_t cstar;
+    uint64_t fmask;
+    uint64_t tsc_aux;
+    HOST_STATE vmcs_host;
+    GUEST_STATE vmcs_guest;
+    struct vcpu_state_t host_saved_regs;
+    struct vcpu_state_t guest_saved_regs;
+    uint8_t vmx_enabled;
+    uint8_t vmx_in_guest;
+    uint64_t last_accessed_addr;
+    uint8_t cpu_number;
+};

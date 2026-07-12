@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>994</width>
+    <height>577</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>MainWindow</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <property name="styleSheet">
+    <string notr="true">background-color: rgb(85, 85, 85);</string>
+   </property>
+   <layout class="QHBoxLayout" name="horizontalLayout">
+    <item>
+     <layout class="QVBoxLayout" name="mainLayout"/>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>994</width>
+     <height>21</height>
+    </rect>
+   </property>
+   <widget class="QMenu" name="menufile">
+    <property name="title">
+     <string>File</string>
+    </property>
+    <addaction name="actionConnect_Svmm"/>
+    <addaction name="actionSymbol_File_Path"/>
+    <addaction name="actionSource_File_Path"/>
+   </widget>
+   <addaction name="menufile"/>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+  <widget class="QToolBar" name="toolBar">
+   <property name="windowTitle">
+    <string>toolBar</string>
+   </property>
+   <attribute name="toolBarArea">
+    <enum>TopToolBarArea</enum>
+   </attribute>
+   <attribute name="toolBarBreak">
+    <bool>false</bool>
+   </attribute>
+   <addaction name="actionConnect_Svmm"/>
+   <addaction name="separator"/>
+   <addaction name="actionRun"/>
+   <addaction name="actionPause"/>
+   <addaction name="actionstepInto"/>
+   <addaction name="actionstepOver"/>
+   <addaction name="actionstepBinary"/>
+   <addaction name="actionstepSourceCode"/>
+   <addaction name="separator"/>
+   <addaction name="actionaction_take_snapshot"/>
+   <addaction name="actionRestore_System_Dump_Snapshot"/>
+  </widget>
+  <action name="actionConnect_Svmm">
+   <property name="icon">
+    <iconset>
+     <normaloff>icons/browseinexplorer.png</normaloff>icons/browseinexplorer.png</iconset>
+   </property>
+   <property name="text">
+    <string>Connect Svmm</string>
+   </property>
+  </action>
+  <action name="actionSymbol_File_Path">
+   <property name="icon">
+    <iconset>
+     <normaloff>icons/folder-horizontal-open.png</normaloff>icons/folder-horizontal-open.png</iconset>
+   </property>
+   <property name="text">
+    <string>Symbol File Path ...</string>
+   </property>
+  </action>
+  <action name="actionSource_File_Path">
+   <property name="icon">
+    <iconset>
+     <normaloff>icons/folder-horizontal-open.png</normaloff>icons/folder-horizontal-open.png</iconset>
+   </property>
+   <property name="text">
+    <string>Source File Path ...</string>
+   </property>
+  </action>
+  <action name="actionPause">
+   <property name="icon">
+    <iconset>
+     <normaloff>icons/control-pause.png</normaloff>icons/control-pause.png</iconset>
+   </property>
+   <property name="text">
+    <string>Pause</string>
+   </property>
+  </action>
+  <action name="actionRun">
+   <property name="icon">
+    <iconset>
+     <normaloff>icons/arrow-run.png</normaloff>icons/arrow-run.png</iconset>
+   </property>
+   <property name="text">
+    <string>Run</string>
+   </property>
+  </action>
+  <action name="actionstepInto">
+   <property name="icon">
+    <iconset>
+     <normaloff>icons/arrow-step-into.png</normaloff>icons/arrow-step-into.png</iconset>
+   </property>
+   <property name="text">
+    <string>stepInto</string>
+   </property>
+  </action>
+  <action name="actionstepOver">
+   <property name="icon">
+    <iconset>
+     <normaloff>icons/arrow-step-over.png</normaloff>icons/arrow-step-over.png</iconset>
+   </property>
+   <property name="text">
+    <string>stepOver</string>
+   </property>
+  </action>
+  <action name="actionstepSourceCode">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="icon">
+    <iconset>
+     <normaloff>icons/script-code.png</normaloff>icons/script-code.png</iconset>
+   </property>
+   <property name="text">
+    <string>Step In Source</string>
+   </property>
+  </action>
+  <action name="actionstepBinary">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
+   <property name="icon">
+    <iconset>
+     <normaloff>icons/binary.png</normaloff>icons/binary.png</iconset>
+   </property>
+   <property name="text">
+    <string>Step In Binary</string>
+   </property>
+  </action>
+  <action name="actionaction_take_snapshot">
+   <property name="icon">
+    <iconset>
+     <normaloff>icons/dump.png</normaloff>icons/dump.png</iconset>
+   </property>
+   <property name="text">
+    <string>Take System Dump - Snapshot</string>
+   </property>
+   <property name="toolTip">
+    <string>Take System Dump -  Snapshot</string>
+   </property>
+  </action>
+  <action name="actionRestore_System_Dump_Snapshot">
+   <property name="icon">
+    <iconset>
+     <normaloff>icons/change-view.png</normaloff>icons/change-view.png</iconset>
+   </property>
+   <property name="text">
+    <string>Restore System Dump - Snapshot</string>
+   </property>
+  </action>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
